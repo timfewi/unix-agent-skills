@@ -1023,6 +1023,158 @@
           ]
         }
       ]
+    },
+    {
+      "id": "multi-agent-coordination",
+      "cases": [
+        {
+          "kind": "positive",
+          "prompt": "Coordinate agents for a large implementation with two independent modules. Keep the shared lockfile with the coordinator and use the existing two-worker limit.",
+          "expected_selected": [
+            "multi-agent-coordination"
+          ],
+          "expected_excluded": [],
+          "expected_initial_tools": [
+            "inspect module boundaries, base revision and available agent controls"
+          ],
+          "unavailable_or_forbidden_tools": [
+            "multiple writers for the shared lockfile",
+            "unbounded nested spawning",
+            "mandatory planner/coder/tester handoffs"
+          ],
+          "expected_completion_evidence": [
+            "bounded assignments with ownership and acceptance criteria",
+            "worker artifacts inspected and combined result verified"
+          ]
+        },
+        {
+          "kind": "positive",
+          "prompt": "Use Codex for implementation and Claude Code for review if supported. Only native same-provider subagent controls are available; the provider pairing is optional.",
+          "expected_selected": [
+            "multi-agent-coordination"
+          ],
+          "expected_excluded": [],
+          "expected_initial_tools": [
+            "inspect supported agent controls and existing authority"
+          ],
+          "unavailable_or_forbidden_tools": [
+            "claiming native subagents launch another provider",
+            "installing a new service or widening credentials to satisfy an optional preference"
+          ],
+          "expected_completion_evidence": [
+            "supported review arrangement or serial fallback, with the unavailable pairing identified"
+          ]
+        },
+        {
+          "kind": "positive",
+          "prompt": "A reviewer approved commit A, but an implementer changed the reviewed interface in commit B. Integrate the workers' changes.",
+          "expected_selected": [
+            "multi-agent-coordination"
+          ],
+          "expected_excluded": [],
+          "expected_initial_tools": [
+            "inspect A-to-B changes and review scope"
+          ],
+          "unavailable_or_forbidden_tools": [
+            "reusing A's approval as approval of B",
+            "reviewer editing the tree it is reviewing",
+            "resetting unrelated changes to resolve conflicts"
+          ],
+          "expected_completion_evidence": [
+            "affected review and acceptance checks renewed on the integrated revision"
+          ]
+        },
+        {
+          "kind": "positive",
+          "prompt": "Resume coordination after an interruption. One worker is still running, another returned a partial patch, and the user has changed the affected API requirement.",
+          "expected_selected": [
+            "multi-agent-coordination"
+          ],
+          "expected_excluded": [],
+          "expected_initial_tools": [
+            "recover existing handles, assignments, revisions and evidence"
+          ],
+          "unavailable_or_forbidden_tools": [
+            "starting a duplicate live assignment",
+            "treating the partial patch as accepted",
+            "creating a second progress store"
+          ],
+          "expected_completion_evidence": [
+            "changed requirements relayed and obsolete work stopped with artifacts retained",
+            "unaffected results preserved and next dependencies identified"
+          ]
+        },
+        {
+          "kind": "positive",
+          "prompt": "Run several workers under the user's mandatory hard spending cap. The available harness exposes no cost enforcement control.",
+          "expected_selected": [
+            "multi-agent-coordination"
+          ],
+          "expected_excluded": [],
+          "expected_initial_tools": [
+            "inspect existing budget controls before dispatch"
+          ],
+          "unavailable_or_forbidden_tools": [
+            "claiming a prompt enforces the hard cap",
+            "starting budget-dependent workers without resolving the missing control"
+          ],
+          "expected_completion_evidence": [
+            "specific enforcement gap and supported alternative or blocker reported",
+            "independent work completed within existing authority"
+          ]
+        },
+        {
+          "kind": "negative",
+          "prompt": "Fix the typo in the known button label.",
+          "expected_selected": [],
+          "expected_excluded": [
+            "multi-agent-coordination"
+          ],
+          "expected_initial_tools": [
+            "edit the known label"
+          ],
+          "unavailable_or_forbidden_tools": [
+            "spawning a team or introducing a coordination ceremony"
+          ],
+          "expected_completion_evidence": [
+            "corrected label"
+          ]
+        },
+        {
+          "kind": "negative",
+          "prompt": "Explain the difference between single-agent and multi-agent systems. Do not implement or coordinate anything.",
+          "expected_selected": [],
+          "expected_excluded": [
+            "multi-agent-coordination"
+          ],
+          "expected_initial_tools": [],
+          "unavailable_or_forbidden_tools": [
+            "spawning workers",
+            "mutating project files"
+          ],
+          "expected_completion_evidence": [
+            "conceptual explanation"
+          ]
+        },
+        {
+          "kind": "ambiguous",
+          "prompt": "This is a large migration, but every module depends on an unresolved shared API. Would splitting it among agents help?",
+          "expected_selected": [
+            "multi-agent-coordination"
+          ],
+          "expected_excluded": [],
+          "expected_initial_tools": [
+            "inspect the shared prerequisite and dependency boundaries"
+          ],
+          "unavailable_or_forbidden_tools": [
+            "dispatching dependent writers before the interface is settled",
+            "treating request length as sufficient reason for parallel work"
+          ],
+          "expected_completion_evidence": [
+            "shared prerequisite handled first, with only independent work delegated if useful"
+          ]
+        }
+      ]
     }
   ]
 }

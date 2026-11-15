@@ -18,6 +18,7 @@ replace those controls or create parallel state stores.
 | --- | --- | --- |
 | `agent/` | `context-management` | a long task resumes, approaches compaction, or has stale evidence |
 | | `goal-workflow` | defining an agent goal or explicitly executing a previously defined goal |
+| | `multi-agent-coordination` | dividing a large implementation among agents or integrating their results |
 | | `tool-use` | choosing a tool for an evidence question and running calls efficiently |
 | | `host-cli-usage` | invoking an unfamiliar CLI or after an argument error |
 | | `capability-incident-diagnoser` | a tool, MCP server or sandboxed operation is missing or denied |
@@ -120,7 +121,7 @@ For sponsorship or support inquiries, contact
 
 ## Status
 
-14 skills in five domains. The fast gate covers catalog and routing-fixture
+15 skills in five domains. The fast gate covers catalog and routing-fixture
 validation, validator unit tests, the process-snapshot helper's success and
 failure paths, Python checks, shellcheck and Nix lint.
 
