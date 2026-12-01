@@ -20,6 +20,9 @@ Resolve version-sensitive behavior against the installed or pinned version.
 - Request the useful projection: paths, counts, selected fields, or a bounded
   excerpt. For large results, retain a source handle and inspect relevant
   ranges. On truncation, narrow the question rather than repeat the dump.
+  When a log search matches both an echoed command and its result, select
+  the result by record type and call ID. Return its source line and the field
+  that answers the question.
 - Batch independent reads when useful. Keep dependent operations, shared
   mutations, and retries ordered so later calls use actual results.
 - Account for the whole batch's output and resource cost, not just each

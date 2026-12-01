@@ -13,6 +13,9 @@ an improvement.
 Extract duplication only when callers share a stable responsibility. Prefer
 existing primitives to speculative abstractions; do not trade readable code
 for compressed syntax or hidden complexity.
+If two callers parse the same file but one returns defaults on missing input
+and the other must fail, share the parser and keep each caller's missing-file
+behavior.
 
 For an internal interface replacement, migrate known callers, tests, and
 affected documentation together, then remove superseded code. Keep a

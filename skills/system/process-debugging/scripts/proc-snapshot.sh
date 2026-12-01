@@ -24,12 +24,16 @@ echo "PID PPID USER STAT ELAPSED %CPU %MEM RSS_KIB ARGS"
 ps -o pid=,ppid=,user=,stat=,etime=,%cpu=,%mem=,rss=,args= -p "$pid" | cut -c1-400
 
 section children
-children=$(pgrep -P "$pid" 2>/dev/null | head -n 20 | paste -sd, -)
-if [ -n "$children" ]; then
-	ps -o pid=,stat=,etime=,args= -p "$children" | cut -c1-200
-else
-	echo none
-fi
+pgrep_status=0
+children=$(pgrep -P "$pid" 2>/dev/null) || pgrep_status=$?
+case $pgrep_status in
+0)
+	child_list=$(printf '%s\n' "$children" | head -n 20 | paste -sd, -)
+	ps -o pid=,stat=,etime=,args= -p "$child_list" | cut -c1-200
+	;;
+1) echo none ;;
+*) printf 'unavailable (pgrep exited %s)\n' "$pgrep_status" ;;
+esac
 
 proc=/proc/$pid
 if [ -r "$proc/status" ]; then

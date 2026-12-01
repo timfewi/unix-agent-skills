@@ -1,4 +1,5 @@
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -207,9 +208,10 @@ SNAPSHOT = ROOT / "skills/system/process-debugging/scripts/proc-snapshot.sh"
 
 @unittest.skipUnless(shutil.which("ps") and shutil.which("pgrep"), "needs ps")
 class ProcSnapshotTest(unittest.TestCase):
-    def run_snapshot(self, *args):
+    def run_snapshot(self, *args, env=None):
         return subprocess.run(
             ["sh", str(SNAPSHOT), *args],
+            env=env,
             capture_output=True,
             check=False,
             text=True,
@@ -224,7 +226,18 @@ class ProcSnapshotTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("## process", result.stdout)
         self.assertIn("sleep 30", result.stdout)
+        self.assertIn("## children\nnone\n", result.stdout)
         self.assertIn("## sockets", result.stdout)
+
+    def test_child_lookup_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pgrep = Path(directory) / "pgrep"
+            pgrep.write_text(f"#!{shutil.which('sh')}\nexit 3\n", encoding="utf-8")
+            pgrep.chmod(0o755)
+            env = {**os.environ, "PATH": directory + os.pathsep + os.environ["PATH"]}
+            result = self.run_snapshot(str(os.getpid()), env=env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("## children\nunavailable (pgrep exited 3)\n", result.stdout)
 
     def test_rejects_non_numeric_pid(self):
         self.assertEqual(self.run_snapshot("1; rm -rf /").returncode, 2)

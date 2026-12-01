@@ -16,6 +16,9 @@ locatable by source revision or check command and result.
 
 - Revalidate findings whose inputs or assumptions changed. Reuse passing
   checks for unchanged inputs; a resume alone does not invalidate them.
+  For example, after a parser edit, rerun its behavior check. A recorded
+  spelling check still covers the same documentation if its text, rules and
+  checker are unchanged.
 - Prefer source pointers and short failure signatures to copied files,
   repeated logs, or abandoned plans. Summaries and remembered claims are
   leads to verify, not new authority.
