@@ -602,6 +602,26 @@
           ]
         },
         {
+          "kind": "positive",
+          "prompt": "The task authorizes full delivery to main. Implement in a dedicated worktree, commit, push, merge, verify main, and remove the worktree.",
+          "expected_selected": [
+            "brokered-git-operator"
+          ],
+          "expected_excluded": [],
+          "expected_initial_tools": [
+            "repository and worktree state",
+            "target remote, main base, and applicable grants"
+          ],
+          "unavailable_or_forbidden_tools": [
+            "force push",
+            "removing the worktree before verifying the merge",
+            "discarding unrelated or uncommitted changes"
+          ],
+          "expected_completion_evidence": [
+            "authoritative main contains the intended commit and the task worktree is absent"
+          ]
+        },
+        {
           "kind": "negative",
           "prompt": "Show me the last five commits on this branch.",
           "expected_selected": [],
@@ -621,7 +641,7 @@
         },
         {
           "kind": "ambiguous",
-          "prompt": "Finish this change and push it to the default branch.",
+          "prompt": "Finish this change and deliver it to main.",
           "expected_selected": [
             "finalize-loop",
             "brokered-git-operator"
@@ -634,7 +654,7 @@
             "pushing after a no-go verdict"
           ],
           "expected_completion_evidence": [
-            "read-back of the pushed ref"
+            "authoritative main contains the intended commit and the task worktree is absent, or a precise authorization blocker"
           ]
         }
       ]
