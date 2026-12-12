@@ -1,39 +1,30 @@
 ---
 name: process-debugging
-description: Use for hangs, resource spikes, occupied ports, zombies, crash loops, or failing Linux/macOS services; start with bounded process evidence.
-compatibility: scripts/proc-snapshot.sh needs a POSIX sh, ps and pgrep; ss (Linux) or lsof add socket details.
+description: Use for live Linux or macOS process hangs, resource spikes, occupied ports, zombies or service restart loops. Excludes ordinary application exceptions.
+compatibility: scripts/proc-snapshot.sh uses POSIX sh, ps, pgrep and standard Unix utilities. Optional lsof reports local TCP and UDP ports.
 ---
 
-# Diagnose the process, not the symptom
+# Diagnose a live process
 
-Identify the task-related PID or unit, its owner, and the observation interval.
-Start read-only and inspect only the relevant process tree. A snapshot is not
-a trend, and a busy process is not necessarily the bottleneck.
+For a known PID run `sh scripts/proc-snapshot.sh PID` from this skill
+directory. The [snapshot](scripts/proc-snapshot.sh) omits command lines,
+working directories and peer addresses. It shows up to 20 children and
+20 local ports. A listed port can belong to an outgoing connection.
 
-Useful entrypoints include `pgrep -af <name>` on Linux, `pgrep -lf <name>` on
-macOS, and a port-specific `ss` or `lsof` query. For a bounded baseline, run
-`sh scripts/proc-snapshot.sh <pid>` from this skill directory
-([script](scripts/proc-snapshot.sh)). Inspect and redact sensitive arguments
-or paths before sharing output.
+For a listener, query the specific port, for example
+`ss -ltnp 'sport = :3000'` or `lsof -nP -iTCP:3000 -sTCP:LISTEN`.
+Check which network namespace you observed. Permissions can hide ownership.
 
-| State | Next question |
+| Observation | What would distinguish the cause? |
 | --- | --- |
-| R | Sustained CPU work or just this sample? |
-| S | Which wait channel, socket, or child explains the wait? |
-| D | Blocked storage or NFS? Killing cannot resolve the I/O wait. |
-| Z | Why is the parent not reaping children? |
-| T | Which signal or debugger stopped it? |
+| R or high %CPU | Compare accumulated CPU time over a known interval. Inspect hot threads if CPU time advances while work stalls. |
+| Growing RSS | Compare samples under similar load and check memory limits or OOM events before inferring a leak. |
+| S or D | Correlate a repeated wait channel with child activity or I/O. A zero channel can mean hidden data. |
+| Z | Inspect the parent’s wait logic. The child has already exited. |
+| T | Check for job control or a debugger before resuming. |
+| PID changes | Follow the supervisor's exit status, restart count and recent logs for that unit. |
 
-Follow the evidence: compare memory snapshots; inspect bounded service logs
-or OOM evidence; use thread views for CPU. `systemctl`/`journalctl` and
-`launchctl`/`log` have different scopes. A debugger or syscall trace can
-perturb or pause the target: attach only within permission and with a time
-limit. macOS often needs tool-native durations rather than `timeout`.
-
-Signals and restarts change availability. Signal only processes you started
-or are authorized to stop: terminate gracefully, wait, and escalate only if
-needed and authorized. Never signal PID 1, the agent's harness, or another
-user's process. Unit restarts need authorization.
-
-Report PID/unit, observed state, decisive evidence, and whether the cause is
-confirmed or a hypothesis.
+Confirm PID, owner and start time before comparing samples or signaling.
+Snapshots race with exits and PID reuse. Distinguish missing visibility from
+absence. Trace attachment can pause the target. Keep intrusive probes and
+restarts within authorization, and never signal an unrelated process.

@@ -203,6 +203,46 @@ class ValidateTest(unittest.TestCase):
         self.assertIn("isolation", invalid.stdout)
 
 
+class ShellExamplesTest(unittest.TestCase):
+    def check_example(self, path, expected, *args, **variables):
+        source = (ROOT / "skills/system/portable-shell" / path).read_text()
+        code = source.split("```sh\n", 1)[1].split("```", 1)[0]
+        if args:
+            code += 'show_args "$@"\n'
+        for shell in ("sh", "bash", "zsh"):
+            with self.subTest(shell=shell, variables=variables):
+                if not shutil.which(shell):
+                    self.skipTest(f"{shell} unavailable")
+                result = subprocess.run(
+                    [shell, "-ec", code, "example", *args],
+                    env={**os.environ, **variables},
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                    timeout=5,
+                )
+                if expected is None:
+                    self.assertGreater(result.returncode, 1)
+                else:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, expected or "")
+
+    def test_argument_boundaries(self):
+        self.check_example(
+            "SKILL.md", "argc=4\n<>\n<a b>\n<===>\n<*>\n", "", "a b", "===", "*"
+        )
+
+    def test_grep_miss_and_read_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "a b"
+            path.write_text("-match\n")
+            ref = "references/gnu-bsd.md"
+            self.check_example(ref, "found\n", file=str(path), needle="-match")
+            self.check_example(ref, "absent\n", file=str(path), needle="absent")
+            path.unlink()
+            self.check_example(ref, None, file=str(path), needle="absent")
+
+
 SNAPSHOT = ROOT / "skills/system/process-debugging/scripts/proc-snapshot.sh"
 
 
@@ -225,23 +265,62 @@ class ProcSnapshotTest(unittest.TestCase):
         result = self.run_snapshot(str(child.pid))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("## process", result.stdout)
-        self.assertIn("sleep 30", result.stdout)
+        row = result.stdout.split("## process\n")[1].splitlines()[1].split()
+        self.assertEqual(row[:2], [str(child.pid), str(os.getpid())])
         self.assertIn("## children\nnone\n", result.stdout)
         self.assertIn("## sockets", result.stdout)
 
-    def test_child_lookup_failure(self):
+    def test_snapshot_omits_parent_and_child_arguments_and_paths(self):
+        with tempfile.TemporaryDirectory(prefix="private-dir-") as directory:
+            with subprocess.Popen(
+                [
+                    "sh",
+                    "-c",
+                    "sh -c 'echo ready; read -r line' private-child; exit $?",
+                    "private-parent",
+                ],
+                cwd=directory,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+            ) as parent:
+                try:
+                    self.assertEqual(parent.stdout.readline(), b"ready\n")
+                    result = self.run_snapshot(str(parent.pid))
+                finally:
+                    parent.stdin.close()
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn("private-", result.stdout + result.stderr)
+            children = result.stdout.split("## children\n")[1].split("\n\n")[0]
+            self.assertIn(str(parent.pid), children.split())
+
+    def snapshot_with_tool(self, name, body):
         with tempfile.TemporaryDirectory() as directory:
-            pgrep = Path(directory) / "pgrep"
-            pgrep.write_text(f"#!{shutil.which('sh')}\nexit 3\n", encoding="utf-8")
-            pgrep.chmod(0o755)
+            tool = Path(directory) / name
+            tool.write_text(f"#!{shutil.which('sh')}\n{body}\n", encoding="utf-8")
+            tool.chmod(0o755)
             env = {**os.environ, "PATH": directory + os.pathsep + os.environ["PATH"]}
-            result = self.run_snapshot(str(os.getpid()), env=env)
+            return self.run_snapshot(str(os.getpid()), env=env)
+
+    def test_only_local_ports_are_reported(self):
+        result = self.snapshot_with_tool(
+            "lsof",
+            "printf '%s\\n' PTCP 'n[::1]:4500->[::1]:8443' PUDP 'n*:5000'",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            result.stdout.split("## sockets\n")[1],
+            "TCP local port 4500\nUDP local port 5000\n",
+        )
+
+    def test_child_lookup_failure(self):
+        result = self.snapshot_with_tool("pgrep", "exit 3")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("## children\nunavailable (pgrep exited 3)\n", result.stdout)
 
-    def test_rejects_non_numeric_pid(self):
-        self.assertEqual(self.run_snapshot("1; rm -rf /").returncode, 2)
-        self.assertEqual(self.run_snapshot().returncode, 2)
+    def test_rejects_invalid_pid_and_extra_operands(self):
+        for args in [(), ("1; exit",), ("0",), ("01",), (str(os.getpid()), "2")]:
+            with self.subTest(args=args):
+                self.assertEqual(self.run_snapshot(*args).returncode, 2)
 
     def test_missing_process(self):
         self.assertEqual(self.run_snapshot("999999999").returncode, 1)

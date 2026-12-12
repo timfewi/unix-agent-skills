@@ -1,38 +1,42 @@
 ---
 name: portable-shell
-description: Use for shell portability across bash, zsh, Linux, and macOS, especially globbing, word splitting, shebangs, or GNU/BSD option differences.
+description: Use for shell portability bugs involving bash, zsh, sh, shebangs or GNU/BSD utility differences across Linux and macOS. Skip routine command execution.
 ---
 
-# Preserve shell and userland semantics
+# Isolate the portability difference
 
-Establish the target shell and installed utilities where they affect the
-command. The login shell, script interpreter, and userland can differ.
-macOS can run GNU utilities; Linux can use BusyBox. Do not infer the executable
-from the OS or a rejected `--version`.
+Reproduce the failing invocation. Direct execution uses the shebang,
+`sh file` selects sh, and sourcing uses the caller's shell and options.
+`$SHELL` can describe a different interpreter. For a missing interpreter,
+check the first line for CRLF and resolve the interpreter in the launcher's
+actual environment. An `env` shebang depends on that environment's PATH.
 
-## Failure-prone differences
+## Did the arguments change?
 
-- zsh does not split unquoted `$var` like bash, and an unmatched glob normally
-  errors. Use explicit arguments or arrays; quote patterns intended for tools.
-- zsh can expand a word starting with `=` as a command path. Quote literal
-  separators such as `'==='`.
-- `/bin/bash` is not universal; macOS's system bash is 3.2. An environment
-  shebang still needs a suitable interpreter in `PATH`. Avoid associative
-  arrays, `mapfile`, and `${var,,}` on that older target.
-- `set -e` is context-sensitive, not universal failure handling. Handle
-  expected nonzero statuses explicitly and preserve pipeline failures where
-  supported. Do not add strict-mode flags without checking the script's
-  control flow and target shell.
-- Preserve arbitrary filenames with NUL-delimited processing or
-  `find ... -exec ... {} +`; never parse `ls`. Quote expansions and protect
-  leading-dash operands using the command's supported syntax.
-- Create temporary paths securely, quote cleanup, and remove only paths the
-  invocation owns. Replacing a file can change permissions, links, or metadata.
+Replace the utility with a probe in the same shell and call it with the
+original expression. Inspect only synthetic inputs.
 
-For `sed -i`, dates, `stat`, canonical paths, `xargs`, checksums, and timeouts,
-consult [references/gnu-bsd.md](references/gnu-bsd.md) for the relevant
-difference rather than loading every platform recipe.
+```sh
+show_args() {
+    printf 'argc=%s\n' "$#"
+    for arg do printf '<%s>\n' "$arg"; done
+}
+```
 
-Use available shell checks and exercise the affected behavior on reachable
-targets. Name the tested shell/userland and any untested target; one Linux run
-does not prove macOS compatibility.
+- Native zsh normally keeps an unquoted scalar together, rejects unmatched
+  globs and can expand leading `=`. Quote literal patterns and separators.
+- Preserve argument boundaries with `"$@"` or quoted array expansion.
+  Splitting a space-joined string cannot recover filenames containing spaces.
+  Use `find ... -exec ... {} +` for batches of paths.
+- For Bash 3.2 targets, avoid associative arrays, `mapfile` and `${var,,}`.
+
+## Did the utility behave differently?
+
+Resolve the executable with `command -v` in the failing environment. Probe the
+required behavior on a disposable fixture. OS names and a rejected
+`--version` cannot distinguish GNU, BSD, BusyBox and wrappers.
+
+See the [utility examples](references/gnu-bsd.md) for flags and exit status
+handling. Exercise the fix with empty input, an awkward filename or a real
+error as relevant. Report which shell and utility combinations ran. Changing
+shells on Linux still exercises Linux utilities.

@@ -1,37 +1,48 @@
-# GNU vs BSD/macOS quick reference
+# Utility differences worth probing
 
-Check the installed executable and its help or manual. GNU often supports
-`--version`, but rejection does not prove BSD: BusyBox and wrappers differ too.
-Older macOS releases lack some of the newer BSD additions noted below.
+The examples assume a regular file in `$file` with an absolute or `./` path.
+Use the column matching the installed tool. A machine can have both variants.
 
-| Task | GNU (Linux) | BSD (macOS) | Portable choice |
-| --- | --- | --- | --- |
-| In-place edit | `sed -i 's/a/b/' f` | `sed -i '' 's/a/b/' f` | Write to a securely created sibling temporary file, then replace only if the required permissions, link and metadata semantics are preserved |
-| Extended regex | `sed -E`, `grep -E` | same | `-E`; avoid GNU-only `\+`, `\?` in basic regex |
-| Perl regex | `grep -P` | not available | `grep -E`, `rg`, or `perl -ne` |
-| Date arithmetic | `date -d '1 day ago' +%F` | `date -v-1d +%F` | compute in `python3`/`perl`, or branch on `uname -s` |
-| Epoch to date | `date -d @1700000000` | `date -r 1700000000` | same as above |
-| File size | `stat -c %s f` | `stat -f %z f` | `wc -c < f` |
-| Modification time | `stat -c %Y f` | `stat -f %m f` | branch on `uname -s` |
-| Canonical path | `readlink -f p`, `realpath p` | newer macOS has both; old ones lack them | `(cd "$dir" && pwd -P)` for a directory; otherwise `python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$p"` |
-| Skip empty xargs input | `xargs -r` | default behavior; `-r` accepted on newer macOS | `find … -exec cmd {} +` |
-| Custom find output | `find -printf '%s %p\n'` | not available | `find … -exec stat … {} +` per platform, or `python3` |
-| Base64 without wrapping | `base64 -w0` | `base64` (no wrap by default) | `base64 | tr -d '\n'` |
-| SHA-256 | `sha256sum f` | `shasum -a 256 f` | `shasum -a 256` exists on most Linux too (Perl); else branch |
-| Run with timeout | `timeout 10 cmd` | not installed by default (`gtimeout` via coreutils) | tool-native time limits, or `perl -e 'alarm shift; exec @ARGV' 10 cmd` |
-| CPU count | `nproc` | `sysctl -n hw.ncpu` | `getconf _NPROCESSORS_ONLN` |
-| Negative head/tail counts | `head -n -1` | not available | `sed '$d'` |
-| Sort versions | `sort -V` | supported on newer macOS only | branch, or compare in a real language |
-| Process listing | `ps -eo pid,args --sort=-%cpu` | `ps -Ao pid,command -r` | `ps -eo pid,args` (no sort flag) |
-| Listening ports | `ss -ltnp` | `lsof -nP -iTCP -sTCP:LISTEN` | `lsof` when installed on both |
+| Operation | GNU | macOS system utility |
+| --- | --- | --- |
+| Replace without a backup | `sed -i 's/a/b/' "$file"` | `sed -i '' 's/a/b/' "$file"` |
+| File size in bytes | `stat -c %s "$file"` | `stat -f %z "$file"` |
+| Modification time in seconds | `stat -c %Y "$file"` | `stat -f %m "$file"` |
+| UTC date at epoch zero | `date -u -d @0 +%F` | `date -u -r 0 +%F` |
+| Previous calendar day | `date -d yesterday +%F` | `date -v-1d +%F` |
+| SHA-256 | `sha256sum "$file"` | `shasum -a 256 "$file"` |
 
-## Shell-language differences
+## Avoid the variant when practical
 
-| Behavior | bash | zsh | POSIX sh (dash) |
-| --- | --- | --- | --- |
-| Unquoted `$var` word splitting | yes | no (use `${=var}` or arrays) | yes |
-| Unmatched glob | left literal | error (`nomatch`) | left literal |
-| Arrays | indexed from 0 | indexed from 1 | none; use `set --` |
-| `[[ … ]]` | yes | yes | no; use `[ … ]` |
-| `pipefail` | `set -o pipefail` | `setopt pipefail` / `set -o pipefail` | not in older dash |
-| `local` | yes | yes | widely supported, not POSIX |
+- For a filter, use `sed -E 's/a/b/' < "$file"`. Redirecting back to the
+  same file truncates it before sed runs. For replacement, check backup,
+  permissions, symlink and hard-link requirements before choosing a method.
+- `wc -c < "$file"` works for readable regular files when reading the whole
+  file is acceptable. Leading padding can vary.
+- `find ./tree -type f -exec cmd {} +` skips an empty set and preserves
+  newlines. It needs neither `xargs -r` nor a delimiter convention.
+- For one unwrapped line of Base64, encode via stdin and remove line breaks
+  with `tr -d '\n'`. Preserve encoder errors before consuming the result.
+
+## Keep expected misses distinct from failures
+
+A pipeline normally returns the last command's status. With `pipefail`,
+early reader exit can instead surface a producer's SIGPIPE. Check whether
+the reader is supposed to consume the whole stream before changing options.
+
+For a literal search in a script, handle grep directly. Avoid `grep -q`
+when a match must still allow later read errors to surface.
+
+```sh
+if grep -F -e "$needle" "$file" >/dev/null; then
+    printf '%s\n' found
+else
+    grep_rc=$?
+    [ "$grep_rc" -eq 1 ] || exit "$grep_rc"
+    printf '%s\n' absent
+fi
+```
+
+Capture the exit code before logging. `if ! grep ...` inverts it, and
+`|| true` discards both a normal miss and a failed search. Native zsh
+reserves `status` as read-only.

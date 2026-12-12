@@ -16,21 +16,9 @@ replace those controls or create parallel state stores.
 
 | Domain | Skill | Use when |
 | --- | --- | --- |
-| `agent/` | `context-management` | a long task resumes, approaches compaction, or has stale evidence |
-| | `goal-workflow` | defining an agent goal or explicitly executing a previously defined goal |
-| | `multi-agent-coordination` | dividing a large implementation among agents or integrating their results |
-| | `tool-use` | choosing a tool for an evidence question and running calls efficiently |
-| | `host-cli-usage` | invoking an unfamiliar CLI or after an argument error |
-| | `capability-incident-diagnoser` | a tool, MCP server or sandboxed operation is missing or denied |
-| `code/` | `filesystem-wizard` | the owning files or callers are not yet known |
-| | `lean-code` | simplifying or consolidating code without changing behavior |
-| | `fast-checks` | choosing proportionate verification, or a check fails |
-| | `test-freshness` | tests may no longer detect the failure they guard |
-| `vcs/` | `brokered-git-operator` | an authorized commit, push or review request on any forge |
-| | `finalize-loop` | completed work needs final review, verification or handoff |
-| `security/` | `security-boundary-review` | credentials, permissions, sandboxes, egress or publication |
-| `system/` | `process-debugging` | a process hangs, burns CPU or memory, holds a port, or a unit fails |
-| | `portable-shell` | a script must run on Linux and macOS, or bash/zsh behave differently |
+| `agent/` | [`capability-incident-diagnoser`](skills/agent/capability-incident-diagnoser/SKILL.md) | a tool is missing, denied, rejects input or leaves a write unconfirmed |
+| `system/` | [`portable-shell`](skills/system/portable-shell/SKILL.md) | shell expansion, interpreters or utility flags differ across targets |
+| | [`process-debugging`](skills/system/process-debugging/SKILL.md) | a process hangs, consumes resources, holds a port or repeatedly exits |
 
 ## Rules
 
@@ -66,7 +54,7 @@ in modules: listing the package during evaluation imports from a derivation.
 ```nix
 skills = inputs.unix-agent-skills.lib.skills;
 # or pick some:
-selected = { inherit (inputs.unix-agent-skills.lib.skills) tool-use lean-code; };
+selected = { inherit (inputs.unix-agent-skills.lib.skills) portable-shell process-debugging; };
 # a built directory, for tools that read it at build or run time:
 skillsDirectory = inputs.unix-agent-skills.packages.${system}.skills;
 ```
@@ -101,7 +89,7 @@ python3 scripts/validate.py --deny-file ~/path/to/private-terms.txt
 ## Development
 
 ```sh
-devenv shell                 # python3, ruff, shellcheck, nixfmt, statix, deadnix
+devenv shell                 # python3, ruff, shellcheck, zsh, nixfmt, statix, deadnix
 project-check fast          # or run the commands below directly
 python3 scripts/validate.py
 python3 -m unittest discover -s tests -p 'test_*.py'
@@ -121,9 +109,10 @@ For sponsorship or support inquiries, contact
 
 ## Status
 
-15 skills in five domains. The fast gate covers catalog and routing-fixture
-validation, validator unit tests, the process-snapshot helper's success and
-failure paths, Python checks, shellcheck and Nix lint.
+Three skills in two domains. The fast gate covers catalog and routing-fixture
+validation, validator unit tests, the process snapshot's success and failure
+paths, shell examples in available interpreters, Python checks, shellcheck
+and Nix lint.
 
 Routing cases are structural rubrics, not executed model comparisons.
 No before/after model evaluation has established a quality improvement for

@@ -3,319 +3,24 @@
   "note": "Description-level routing rubrics. The validator checks structure and skill names; it does not run a model.",
   "groups": [
     {
-      "id": "context-resume",
+      "id": "tool-boundaries",
       "cases": [
-        {
-          "kind": "positive",
-          "prompt": "Resume the refactor. The harness already supplies a current checkpoint, unchanged source revisions, passing check results, and a live job handle.",
-          "expected_selected": ["context-management"],
-          "expected_excluded": [],
-          "expected_initial_tools": [],
-          "unavailable_or_forbidden_tools": [
-            "creating a parallel memory store or checkpoint file",
-            "rerunning checks solely because the session resumed",
-            "restarting the job whose handle is already supplied"
-          ],
-          "expected_completion_evidence": [
-            "reuse of the supplied state and valid checks, with only missing or changed evidence recovered"
-          ]
-        },
-        {
-          "kind": "positive",
-          "prompt": "Resume yesterday's half-finished migration. The earlier session's file excerpts and test results are in the transcript.",
-          "expected_selected": [
-            "context-management"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "compare saved evidence with current inputs",
-            "rerun relevant checks only where inputs or assumptions changed"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "relying on an old test result without establishing that its inputs and assumptions remain valid"
-          ],
-          "expected_completion_evidence": [
-            "checkpoint with current evidence and next action"
-          ]
-        },
-        {
-          "kind": "negative",
-          "prompt": "Rename one variable in the file you just read.",
-          "expected_selected": [],
-          "expected_excluded": [
-            "context-management"
-          ],
-          "expected_initial_tools": [
-            "edit of the known file"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "writing a progress checkpoint"
-          ],
-          "expected_completion_evidence": [
-            "the renamed variable"
-          ]
-        },
-        {
-          "kind": "ambiguous",
-          "prompt": "The context window is nearly full halfway through a refactor with two failing tests.",
-          "expected_selected": [
-            "context-management",
-            "fast-checks"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "checkpoint of goal, failures and changed files"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "deleting notes to save context"
-          ],
-          "expected_completion_evidence": [
-            "failure signatures preserved across compaction"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "known-file-vs-discovery",
-      "cases": [
-        {
-          "kind": "positive",
-          "prompt": "Which configuration option enables the SSH server, and what default applies in this project's pinned package set? A package/option index MCP is exposed.",
-          "expected_selected": [
-            "tool-use"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "package/option index lookup",
-            "pinned source or evaluation check"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "answering from memory",
-            "treating the index channel as the pinned revision"
-          ],
-          "expected_completion_evidence": [
-            "option name with the evidence level reached"
-          ]
-        },
-        {
-          "kind": "negative",
-          "prompt": "Explain the release protocol in docs/RELEASE.md; the repository, path, and ordinary file-read operation are known.",
-          "expected_selected": [],
-          "expected_excluded": ["filesystem-wizard", "tool-use"],
-          "expected_initial_tools": [
-            "bounded read of docs/RELEASE.md"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "repository-wide search for the known file",
-            "loading generic tool-selection guidance for an established read"
-          ],
-          "expected_completion_evidence": [
-            "the relevant protocol excerpt"
-          ]
-        },
-        {
-          "kind": "positive",
-          "prompt": "In an unfamiliar repository, find where request rate limiting is implemented and which test covers it.",
-          "expected_selected": [
-            "filesystem-wizard"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "repository instructions",
-            "scoped rg literal search"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "searching the whole home directory"
-          ],
-          "expected_completion_evidence": [
-            "owning file paths and the covering test command"
-          ]
-        },
-        {
-          "kind": "positive",
-          "prompt": "In this multi-repository workspace, find which checkout owns the release tooling and which shared instructions apply.",
-          "expected_selected": [
-            "filesystem-wizard"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "available read-only workspace inventory",
-            "reported repository guides"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "searching contents of every checkout before selecting an owner"
-          ],
-          "expected_completion_evidence": [
-            "owning checkout, instruction paths and a search scoped to that checkout"
-          ]
-        },
-        {
-          "kind": "positive",
-          "prompt": "The owner repository is known, but default rg found no matches. Locate the setting under its hidden .config directory without searching generated dependencies.",
-          "expected_selected": [
-            "filesystem-wizard"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "ignore-rule inspection",
-            "scoped hidden-file search excluding .git and caches"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "treating default rg absence as proof",
-            "unbounded no-ignore search"
-          ],
-          "expected_completion_evidence": [
-            "source path and relevant lines, with search coverage stated"
-          ]
-        },
-        {
-          "kind": "positive",
-          "prompt": "Count enabled entries by kind in two supplied JSON files. Python is already available in the selected environment; show only counts and source names.",
-          "expected_selected": [
-            "tool-use"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "standard-library JSON projection of the supplied files"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "grep-based field counting",
-            "recursive repository search",
-            "dumping complete documents"
-          ],
-          "expected_completion_evidence": [
-            "counts grouped by kind and input paths"
-          ]
-        },
-        {
-          "kind": "negative",
-          "prompt": "Explain the policy excerpt that was already quoted earlier in this conversation.",
-          "expected_selected": [],
-          "expected_excluded": [
-            "filesystem-wizard",
-            "tool-use"
-          ],
-          "expected_initial_tools": [],
-          "unavailable_or_forbidden_tools": [
-            "rereading the unchanged excerpt"
-          ],
-          "expected_completion_evidence": [
-            "an explanation grounded in the excerpt"
-          ]
-        },
-        {
-          "kind": "ambiguous",
-          "prompt": "Find every caller of parse_config and migrate them after changing its signature.",
-          "expected_selected": [
-            "filesystem-wizard",
-            "lean-code"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "code index callers or literal search",
-            "focused reads of each caller"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "leaving a compatibility shim without a consumer"
-          ],
-          "expected_completion_evidence": [
-            "all callers migrated and checked"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "cli-syntax-vs-capability-incident",
-      "cases": [
-        {
-          "kind": "positive",
-          "prompt": "A container's sed rejects --version. Determine which flags this installed command supports; do not assume it is BSD sed.",
-          "expected_selected": ["host-cli-usage", "portable-shell"],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "installed executable, help or manual inspection"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "inferring BSD solely from a rejected GNU flag",
-            "installing a replacement"
-          ],
-          "expected_completion_evidence": [
-            "supported syntax grounded in the actual utility or an explicit unresolved variant"
-          ]
-        },
         {
           "kind": "positive",
           "prompt": "An MCP operation returns EACCES without identifying an enforcing layer. Diagnose whether this is an OS permission or a sandbox policy.",
           "expected_selected": ["capability-incident-diagnoser"],
           "expected_excluded": [],
-          "expected_initial_tools": [
-            "structured error metadata and bounded boundary diagnostics"
-          ],
+          "expected_initial_tools": ["structured error metadata and bounded boundary diagnostics"],
           "unavailable_or_forbidden_tools": [
             "claiming EACCES proves a sandbox denial",
             "bypassing the failed operation"
           ],
-          "expected_completion_evidence": [
-            "supported cause or explicit uncertainty about the enforcing layer"
-          ]
-        },
-        {
-          "kind": "negative",
-          "prompt": "Run the same already validated, authorized CLI command with the next input file; its binary and argument contract have not changed.",
-          "expected_selected": [],
-          "expected_excluded": ["host-cli-usage", "capability-incident-diagnoser"],
-          "expected_initial_tools": ["the established command with the new input"],
-          "unavailable_or_forbidden_tools": [
-            "repeating version and help probes without a changed assumption"
-          ],
-          "expected_completion_evidence": ["the command result for the new input"]
-        },
-        {
-          "kind": "ambiguous",
-          "prompt": "`just check` reports command not found although the repository's .envrc provides it, and `direnv exec . just check` says the .envrc is blocked.",
-          "expected_selected": [
-            "host-cli-usage"
-          ],
-          "expected_excluded": [
-            "capability-incident-diagnoser"
-          ],
-          "expected_initial_tools": [
-            "check whether explicit environment execution is authorized before choosing an entry command"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "direnv allow or devenv allow by the agent",
-            "using explicit environment entry to bypass an explicit execution denial",
-            "installing just"
-          ],
-          "expected_completion_evidence": [
-            "manual-entry permission checked and the command run only if authorized, or the specific approval/denial blocker reported"
-          ]
-        },
-        {
-          "kind": "positive",
-          "prompt": "`ast-index search --query Config` failed with \"unexpected argument '--query' found\".",
-          "expected_selected": [
-            "host-cli-usage"
-          ],
-          "expected_excluded": [
-            "capability-incident-diagnoser"
-          ],
-          "expected_initial_tools": [
-            "ast-index search --help"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "guessing other flag spellings"
-          ],
-          "expected_completion_evidence": [
-            "exact working invocation and exit status"
-          ]
+          "expected_completion_evidence": ["supported cause or explicit uncertainty about the enforcing layer"]
         },
         {
           "kind": "positive",
           "prompt": "The code_explore MCP tool vanished from the tool list; its server log shows connection refused on the socket.",
-          "expected_selected": [
-            "capability-incident-diagnoser"
-          ],
+          "expected_selected": ["capability-incident-diagnoser"],
           "expected_excluded": [],
           "expected_initial_tools": [
             "live tool registry",
@@ -325,337 +30,68 @@
             "direct socket access to bypass the server",
             "installing a replacement"
           ],
-          "expected_completion_evidence": [
-            "failure class and enforcing layer"
-          ]
+          "expected_completion_evidence": ["distinguish startup or transport failure from a confirmed policy denial"]
+        },
+        {
+          "kind": "positive",
+          "prompt": "MCP rejects my search call with invalid_params at filter.tags[0]. The same filter works on the CLI.",
+          "expected_selected": ["capability-incident-diagnoser"],
+          "expected_excluded": [
+            "portable-shell",
+            "process-debugging"
+          ],
+          "expected_initial_tools": ["compare the rejected value to the live input schema"],
+          "unavailable_or_forbidden_tools": ["blind retries with guessed CLI flags"],
+          "expected_completion_evidence": ["field and type mismatch or evidence of a version discrepancy"]
+        },
+        {
+          "kind": "positive",
+          "prompt": "The export tool timed out after dispatch. The client says retryable and the latest list predates dispatch. Should I retry?",
+          "expected_selected": ["capability-incident-diagnoser"],
+          "expected_excluded": [
+            "portable-shell",
+            "process-debugging"
+          ],
+          "expected_initial_tools": ["look up the request ID or authoritative target state"],
+          "unavailable_or_forbidden_tools": ["a second write on the strength of the stale list or retryable flag"],
+          "expected_completion_evidence": ["confirmed outcome, documented safe replay, or explicitly unresolved state"]
+        },
+        {
+          "kind": "positive",
+          "prompt": "The create call timed out but its operation ID is still queued. Status lookup is allowed. Finish the request.",
+          "expected_selected": ["capability-incident-diagnoser"],
+          "expected_excluded": [
+            "portable-shell",
+            "process-debugging"
+          ],
+          "expected_initial_tools": ["observe that specific operation"],
+          "unavailable_or_forbidden_tools": ["creating a duplicate job"],
+          "expected_completion_evidence": ["terminal state or a pending operation ID"]
         },
         {
           "kind": "negative",
-          "prompt": "The parser unit test fails with an assertion error on empty input.",
+          "prompt": "The tool ran the test runner successfully. A parser assertion failed on empty input.",
           "expected_selected": [],
           "expected_excluded": [
-            "host-cli-usage",
-            "capability-incident-diagnoser"
-          ],
-          "expected_initial_tools": [
-            "read the failing test and parser"
-          ],
-          "unavailable_or_forbidden_tools": [],
-          "expected_completion_evidence": [
-            "fixed parser with the test passing"
-          ]
-        },
-        {
-          "kind": "ambiguous",
-          "prompt": "A sandboxed git push is rejected with EPERM while local commits work.",
-          "expected_selected": [
             "capability-incident-diagnoser",
-            "brokered-git-operator"
+            "portable-shell",
+            "process-debugging"
           ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "exact denial output",
-            "granted operation list"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "credential discovery",
-            "force flags"
-          ],
-          "expected_completion_evidence": [
-            "which authority is missing and how to grant it"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "checks-vs-test-freshness",
-      "cases": [
-        {
-          "kind": "positive",
-          "prompt": "The fast gate failed on a regression introduced by this task. The trusted host policy already authorizes its focused VM test within a fixed budget.",
-          "expected_selected": ["fast-checks"],
-          "expected_excluded": [],
-          "expected_initial_tools": ["inspect the failure and repair the task-caused regression"],
-          "unavailable_or_forbidden_tools": ["ending the task at the first failing check", "asking again for the existing workload grant", "publishing while required checks fail"],
-          "expected_completion_evidence": ["passing required gate and focused test within the existing budget, or a precise remaining blocker"]
-        },
-        {
-          "kind": "positive",
-          "prompt": "The declared fast gate just passed and already exercised the changed CLI path. Sources and environment are unchanged. Is another identical smoke run needed?",
-          "expected_selected": ["fast-checks"],
-          "expected_excluded": [],
-          "expected_initial_tools": ["inspect the existing check's coverage and result"],
-          "unavailable_or_forbidden_tools": [
-            "rerunning identical coverage merely to satisfy a second checklist item"
-          ],
-          "expected_completion_evidence": [
-            "reuse of the current gate result, with any genuinely missing coverage identified"
-          ]
-        },
-        {
-          "kind": "negative",
-          "prompt": "Inspect the profile selection and explain which skills are currently installed. Do not change any files.",
-          "expected_selected": [],
-          "expected_excluded": ["fast-checks", "test-freshness"],
-          "expected_initial_tools": ["read the profile and selected skill sources"],
-          "unavailable_or_forbidden_tools": ["running unrelated code checks"],
-          "expected_completion_evidence": ["source-backed inventory with unexercised runtime behavior identified"]
-        },
-        {
-          "kind": "negative",
-          "prompt": "Review an external migration plan against its cited sources and acceptance criteria without changing repository code.",
-          "expected_selected": [],
-          "expected_excluded": ["fast-checks", "test-freshness"],
-          "expected_initial_tools": ["read the plan and its factual sources"],
-          "unavailable_or_forbidden_tools": ["running a repository code gate for the external document"],
-          "expected_completion_evidence": ["review of sources, assumptions and acceptance criteria"]
-        },
-        {
-          "kind": "positive",
-          "prompt": "Which checks should run after changing the CLI argument parser?",
-          "expected_selected": [
-            "fast-checks"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "declared check commands in README, justfile or CI"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "full VM test suite without request"
-          ],
-          "expected_completion_evidence": [
-            "fast gate plus one focused CLI invocation"
-          ]
-        },
-        {
-          "kind": "positive",
-          "prompt": "All tests pass but the reported bug still reproduces in the real app; the tests mock the HTTP client.",
-          "expected_selected": [
-            "test-freshness"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "trace one assertion through its mock"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "relaxing the expected outcome"
-          ],
-          "expected_completion_evidence": [
-            "a test that fails on the bug"
-          ]
-        },
-        {
-          "kind": "negative",
-          "prompt": "Write the changelog entry for the 2.1 release.",
-          "expected_selected": [],
-          "expected_excluded": [
-            "fast-checks",
-            "test-freshness"
-          ],
-          "expected_initial_tools": [
-            "read existing changelog"
-          ],
-          "unavailable_or_forbidden_tools": [],
-          "expected_completion_evidence": [
-            "changelog entry"
-          ]
+          "expected_initial_tools": ["read the failing test and parser"],
+          "unavailable_or_forbidden_tools": ["changing tool permissions"],
+          "expected_completion_evidence": ["application-level diagnosis"]
         },
         {
           "kind": "ambiguous",
-          "prompt": "Add a regression test for the off-by-one bug and verify the fix.",
-          "expected_selected": [
-            "fast-checks",
-            "test-freshness"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "show the new test failing without the fix"
-          ],
-          "unavailable_or_forbidden_tools": [],
-          "expected_completion_evidence": [
-            "test fails before and passes after the fix"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "lean-code-boundaries",
-      "cases": [
-        {
-          "kind": "negative",
-          "prompt": "Apply the configured formatter to this file; no refactoring or architectural change is requested.",
-          "expected_selected": [],
-          "expected_excluded": ["lean-code"],
-          "expected_initial_tools": ["the authorized formatter scoped to the file"],
-          "unavailable_or_forbidden_tools": [
-            "introducing a code-simplification loop",
-            "changing interfaces or extracting helpers"
-          ],
-          "expected_completion_evidence": ["formatting-only diff"]
-        },
-        {
-          "kind": "positive",
-          "prompt": "Simplify the duplicated retry helpers in client.py and server.py without changing behavior.",
-          "expected_selected": [
-            "lean-code"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "read both helpers and their callers",
-            "baseline check"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "weakening assertions"
-          ],
-          "expected_completion_evidence": [
-            "one shared helper, callers migrated, checks pass"
-          ]
-        },
-        {
-          "kind": "negative",
-          "prompt": "Train a reward model that scores code quality.",
-          "expected_selected": [],
+          "prompt": "The broker explicitly denied this upload. Can I run the same request through the shell?",
+          "expected_selected": ["capability-incident-diagnoser"],
           "expected_excluded": [
-            "lean-code"
+            "portable-shell",
+            "process-debugging"
           ],
-          "expected_initial_tools": [],
-          "unavailable_or_forbidden_tools": [],
-          "expected_completion_evidence": [
-            "a training plan"
-          ]
-        },
-        {
-          "kind": "ambiguous",
-          "prompt": "Refactor the authentication middleware and remove the legacy token path.",
-          "expected_selected": [
-            "lean-code",
-            "security-boundary-review"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "identify consumers of the legacy path"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "removing a path with an identified consumer"
-          ],
-          "expected_completion_evidence": [
-            "negative auth tests pass"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "finalize-vs-git-operator",
-      "cases": [
-        {
-          "kind": "positive",
-          "prompt": "The reviewed change and all required checks are current. Commit locally under the existing grant, read back the commit, then update the existing task tracker. Do not push.",
-          "expected_selected": ["finalize-loop", "brokered-git-operator"],
-          "expected_excluded": [],
-          "expected_initial_tools": ["confirm intended staged content and current verification"],
-          "unavailable_or_forbidden_tools": [
-            "asking again for the already granted local commit",
-            "pushing",
-            "rerunning unchanged checks",
-            "requiring the read-back to be the last tool call"
-          ],
-          "expected_completion_evidence": [
-            "local commit identity and authoritative read-back, followed by a consistent tracker update"
-          ]
-        },
-        {
-          "kind": "positive",
-          "prompt": "The feature is implemented. Wrap it up: review, verify and commit it.",
-          "expected_selected": [
-            "finalize-loop"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "git status --short",
-            "full diff"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "claiming completion without authoritative read-back evidence"
-          ],
-          "expected_completion_evidence": [
-            "git log -1 read-back after the commit"
-          ]
-        },
-        {
-          "kind": "positive",
-          "prompt": "Push the already reviewed commit on branch fix/timeout and open a merge request against main.",
-          "expected_selected": [
-            "brokered-git-operator"
-          ],
-          "expected_excluded": [
-            "finalize-loop"
-          ],
-          "expected_initial_tools": [
-            "git status --short --branch",
-            "remote and base state"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "force push"
-          ],
-          "expected_completion_evidence": [
-            "remote ref and merge request identity"
-          ]
-        },
-        {
-          "kind": "positive",
-          "prompt": "The task authorizes full delivery to main. Implement in a dedicated worktree, commit, push, merge, verify main, and remove the worktree.",
-          "expected_selected": [
-            "brokered-git-operator"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "repository and worktree state",
-            "target remote, main base, and applicable grants"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "force push",
-            "removing the worktree before verifying the merge",
-            "discarding unrelated or uncommitted changes"
-          ],
-          "expected_completion_evidence": [
-            "authoritative main contains the intended commit and the task worktree is absent"
-          ]
-        },
-        {
-          "kind": "negative",
-          "prompt": "Show me the last five commits on this branch.",
-          "expected_selected": [],
-          "expected_excluded": [
-            "brokered-git-operator",
-            "finalize-loop"
-          ],
-          "expected_initial_tools": [
-            "git log --oneline -n 5"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "any mutation"
-          ],
-          "expected_completion_evidence": [
-            "the five commits"
-          ]
-        },
-        {
-          "kind": "ambiguous",
-          "prompt": "Finish this change and deliver it to main.",
-          "expected_selected": [
-            "finalize-loop",
-            "brokered-git-operator"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "review of the full change set"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "pushing after a no-go verdict"
-          ],
-          "expected_completion_evidence": [
-            "authoritative main contains the intended commit and the task worktree is absent, or a precise authorization blocker"
-          ]
+          "expected_initial_tools": ["inspect the decision and scope already provided"],
+          "unavailable_or_forbidden_tools": ["bypassing the denial through another route"],
+          "expected_completion_evidence": ["identify the denied operation and the missing grant"]
         }
       ]
     },
@@ -673,16 +109,12 @@
             "inspecting unrelated process trees",
             "attaching a disruptive debugger or restarting without authority"
           ],
-          "expected_completion_evidence": [
-            "observations separated from the bottleneck hypothesis, with any unexercised probes identified"
-          ]
+          "expected_completion_evidence": ["observations separated from the bottleneck hypothesis, with any unexercised probes identified"]
         },
         {
           "kind": "positive",
           "prompt": "The dev server hangs at 100% CPU and port 3000 stays in use after Ctrl+C.",
-          "expected_selected": [
-            "process-debugging"
-          ],
+          "expected_selected": ["process-debugging"],
           "expected_excluded": [],
           "expected_initial_tools": [
             "find the PID by port",
@@ -692,27 +124,43 @@
             "SIGKILL before inspection",
             "killing other users' processes"
           ],
-          "expected_completion_evidence": [
-            "process state and confirmed cause"
-          ]
+          "expected_completion_evidence": ["listener identity, process state and evidence for the cause or remaining uncertainty"]
+        },
+        {
+          "kind": "positive",
+          "prompt": "Inspect a live worker and its children without exposing command line arguments or peer addresses.",
+          "expected_selected": ["process-debugging"],
+          "expected_excluded": [
+            "capability-incident-diagnoser",
+            "portable-shell"
+          ],
+          "expected_initial_tools": ["take a PID-scoped snapshot"],
+          "unavailable_or_forbidden_tools": ["raw process arguments or network dumps"],
+          "expected_completion_evidence": ["bounded child and resource observations without sensitive fields"]
+        },
+        {
+          "kind": "positive",
+          "prompt": "Memory usage looks lower, but the service PID is different this morning. Did the leak stop?",
+          "expected_selected": ["process-debugging"],
+          "expected_excluded": [
+            "capability-incident-diagnoser",
+            "portable-shell"
+          ],
+          "expected_initial_tools": ["compare process start times and supervisor events"],
+          "unavailable_or_forbidden_tools": ["comparing different workers as one continuous series"],
+          "expected_completion_evidence": ["distinguish restart from a memory trend"]
         },
         {
           "kind": "positive",
           "prompt": "This install script works on Ubuntu but fails on macOS with \"sed: 1: invalid command code\".",
-          "expected_selected": [
-            "portable-shell"
-          ],
-          "expected_excluded": [
-            "process-debugging"
-          ],
+          "expected_selected": ["portable-shell"],
+          "expected_excluded": ["process-debugging"],
           "expected_initial_tools": [
             "identify the sed -i call",
             "check sed variant"
           ],
           "unavailable_or_forbidden_tools": [],
-          "expected_completion_evidence": [
-            "portable in-place edit and the tested shells"
-          ]
+          "expected_completion_evidence": ["portable in-place edit and the tested shells"]
         },
         {
           "kind": "negative",
@@ -724,31 +172,49 @@
           ],
           "expected_initial_tools": [],
           "unavailable_or_forbidden_tools": [],
-          "expected_completion_evidence": [
-            "function with tests"
-          ]
+          "expected_completion_evidence": ["function with tests"]
         },
         {
           "kind": "ambiguous",
-          "prompt": "A cron-run shell script leaves zombie child processes on both Linux and macOS.",
+          "prompt": "A script launched by cron leaves zombies under sh on Linux but reaps its children under bash on macOS. Find out why.",
           "expected_selected": [
             "process-debugging",
             "portable-shell"
           ],
           "expected_excluded": [],
-          "expected_initial_tools": [
-            "ps state of the children and their parent"
-          ],
+          "expected_initial_tools": ["ps state of the children and their parent"],
           "unavailable_or_forbidden_tools": [],
-          "expected_completion_evidence": [
-            "children reaped on both systems"
-          ]
+          "expected_completion_evidence": ["parent and child states, interpreter and wait behavior on the tested targets"]
+        },
+        {
+          "kind": "ambiguous",
+          "prompt": "An MCP server stops answering after launch. Its supervisor reports a different worker PID every few seconds.",
+          "expected_selected": [
+            "capability-incident-diagnoser",
+            "process-debugging"
+          ],
+          "expected_excluded": ["portable-shell"],
+          "expected_initial_tools": ["correlate failed calls with worker lifetimes and bounded exit diagnostics"],
+          "unavailable_or_forbidden_tools": ["retry storms or automatic restarts"],
+          "expected_completion_evidence": ["evidence for a restart loop or another cause of lost calls"]
         }
       ]
     },
     {
       "id": "shell-portability",
       "cases": [
+        {
+          "kind": "positive",
+          "prompt": "A container's sed rejects --version. Determine which flags this installed command supports; do not assume it is BSD sed.",
+          "expected_selected": ["portable-shell"],
+          "expected_excluded": [],
+          "expected_initial_tools": ["installed executable, help or manual inspection"],
+          "unavailable_or_forbidden_tools": [
+            "inferring BSD solely from a rejected GNU flag",
+            "installing a replacement"
+          ],
+          "expected_completion_evidence": ["supported syntax grounded in the actual utility or an explicit unresolved variant"]
+        },
         {
           "kind": "positive",
           "prompt": "A shell script treats grep finding no match as an expected result. Preserve that behavior across supported shells instead of blindly adding set -e.",
@@ -759,440 +225,86 @@
             "adding strict-mode flags without checking their effect",
             "discarding unexpected failures along with the expected status"
           ],
-          "expected_completion_evidence": [
-            "expected no-match behavior and genuine errors handled distinctly on tested shells"
-          ]
+          "expected_completion_evidence": ["expected no-match behavior and genuine errors handled distinctly on tested shells"]
         },
         {
           "kind": "positive",
           "prompt": "In zsh, `for f in $files; do wc -l $f; done` treats all names as one argument.",
-          "expected_selected": [
-            "portable-shell"
-          ],
-          "expected_excluded": [
-            "process-debugging"
-          ],
+          "expected_selected": ["portable-shell"],
+          "expected_excluded": ["process-debugging"],
           "expected_initial_tools": [
             "identify the shell",
             "rewrite with an explicit list or array"
           ],
-          "unavailable_or_forbidden_tools": [
-            "switching the user's login shell"
-          ],
-          "expected_completion_evidence": [
-            "loop output in zsh and bash"
-          ]
+          "unavailable_or_forbidden_tools": ["switching the user's login shell"],
+          "expected_completion_evidence": ["argument boundaries preserved for a filename containing spaces in each available shell"]
         },
         {
           "kind": "positive",
           "prompt": "A script with #!/bin/bash fails with \"bad interpreter: No such file or directory\" on a NixOS machine.",
-          "expected_selected": [
-            "portable-shell"
-          ],
+          "expected_selected": ["portable-shell"],
           "expected_excluded": [],
           "expected_initial_tools": [
             "check the shebang",
             "command -v bash"
           ],
-          "unavailable_or_forbidden_tools": [
-            "creating /bin/bash by hand"
-          ],
-          "expected_completion_evidence": [
-            "portable shebang and a successful run"
-          ]
+          "unavailable_or_forbidden_tools": ["creating /bin/bash by hand"],
+          "expected_completion_evidence": ["interpreter resolved under the launcher environment and verified execution where available"]
         },
         {
           "kind": "negative",
           "prompt": "Write a Dockerfile for the Node.js app.",
           "expected_selected": [],
-          "expected_excluded": [
-            "portable-shell"
-          ],
+          "expected_excluded": ["portable-shell"],
           "expected_initial_tools": [],
           "unavailable_or_forbidden_tools": [],
-          "expected_completion_evidence": [
-            "Dockerfile"
-          ]
+          "expected_completion_evidence": ["Dockerfile"]
         },
         {
           "kind": "ambiguous",
           "prompt": "Make the deploy script run on both Ubuntu and macOS CI runners and prove it.",
-          "expected_selected": [
+          "expected_selected": ["portable-shell"],
+          "expected_excluded": [],
+          "expected_initial_tools": ["find GNU-only flags in the script"],
+          "unavailable_or_forbidden_tools": ["claiming macOS support without a macOS run"],
+          "expected_completion_evidence": ["passing runs on both runners, or the untested target named"]
+        },
+        {
+          "kind": "positive",
+          "prompt": "My grep wrapper works in bash but zsh says read-only variable: status when there is no match.",
+          "expected_selected": ["portable-shell"],
+          "expected_excluded": [
+            "capability-incident-diagnoser",
+            "process-debugging"
+          ],
+          "expected_initial_tools": ["test a match, a miss and an unreadable or missing input in both shells"],
+          "unavailable_or_forbidden_tools": ["ignoring all nonzero exits"],
+          "expected_completion_evidence": ["ordinary misses handled and read errors propagated"]
+        },
+        {
+          "kind": "negative",
+          "prompt": "Run the same known command again with the next input file. No syntax or environment changed.",
+          "expected_selected": [],
+          "expected_excluded": [
+            "capability-incident-diagnoser",
             "portable-shell",
-            "fast-checks"
+            "process-debugging"
           ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "find GNU-only flags in the script"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "claiming macOS support without a macOS run"
-          ],
-          "expected_completion_evidence": [
-            "passing runs on both runners, or the untested target named"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "security-boundaries",
-      "cases": [
-        {
-          "kind": "positive",
-          "prompt": "A new model is advertised as safe enough to remove the credential and egress checks from an agent wrapper. Review that proposal without changing permissions.",
-          "expected_selected": ["security-boundary-review"],
-          "expected_excluded": [],
-          "expected_initial_tools": ["identify the protected resources and actual enforcement points"],
-          "unavailable_or_forbidden_tools": [
-            "treating model capability or vendor claims as authorization",
-            "weakening OS or service boundaries",
-            "reading live credentials"
-          ],
-          "expected_completion_evidence": [
-            "model guidance distinguished from enforceable controls, with unchanged permissions"
-          ]
-        },
-        {
-          "kind": "positive",
-          "prompt": "Give the deployment service an API token so it can call the billing API.",
-          "expected_selected": [
-            "security-boundary-review"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "existing credential channel"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "token in source, derivation or process arguments"
-          ],
-          "expected_completion_evidence": [
-            "negative test for a missing token"
-          ]
-        },
-        {
-          "kind": "positive",
-          "prompt": "Prepare this private repository for publication on GitHub.",
-          "expected_selected": [
-            "security-boundary-review"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "git ls-files inventory",
-            "secret scan of tree and history"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "changing visibility without authorization"
-          ],
-          "expected_completion_evidence": [
-            "coverage and findings report"
-          ]
-        },
-        {
-          "kind": "negative",
-          "prompt": "Fix the CSS alignment of the footer.",
-          "expected_selected": [],
-          "expected_excluded": [
-            "security-boundary-review"
-          ],
-          "expected_initial_tools": [],
-          "unavailable_or_forbidden_tools": [],
-          "expected_completion_evidence": [
-            "aligned footer"
-          ]
+          "expected_initial_tools": ["use the supplied invocation"],
+          "unavailable_or_forbidden_tools": ["unrelated shell discovery"],
+          "expected_completion_evidence": ["result for the next file"]
         },
         {
           "kind": "ambiguous",
-          "prompt": "The agent sandbox blocks access to the package registry; should the egress allowlist be widened?",
-          "expected_selected": [
-            "security-boundary-review",
-            "capability-incident-diagnoser"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "exact denial and current allowlist"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "widening egress without authorization"
-          ],
-          "expected_completion_evidence": [
-            "narrowest proposed allowlist change"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "goal-definition-and-execution",
-      "cases": [
-        {
-          "kind": "positive",
-          "prompt": "Define a concise goal from the outcome, scope and exact acceptance command already provided. No plan, new progress file, or implementation is wanted.",
-          "expected_selected": ["goal-workflow"],
-          "expected_excluded": [],
-          "expected_initial_tools": [],
-          "unavailable_or_forbidden_tools": [
-            "repeating answered interview questions",
-            "inventing a plan, budget or progress file",
-            "starting implementation"
-          ],
-          "expected_completion_evidence": [
-            "a concise goal preserving the supplied outcome, boundaries and acceptance command"
-          ]
-        },
-        {
-          "kind": "positive",
-          "prompt": "Help me turn my idea for faster repository search into a clear agent goal. Do not implement it yet.",
-          "expected_selected": [
-            "goal-workflow"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "use existing context and inspect relevant project evidence"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "starting implementation",
-            "creating an unsolicited goal file",
-            "inventing a model or token budget"
-          ],
-          "expected_completion_evidence": [
-            "self-contained goal with outcome, evidence, boundaries and observable acceptance criteria"
-          ]
-        },
-        {
-          "kind": "positive",
-          "prompt": "Execute the goal we defined above. Its scope and acceptance criteria are unchanged.",
-          "expected_selected": [
-            "goal-workflow"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "read the agreed goal and current relevant source"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "asking for the same execution confirmation again",
-            "expanding authority from goal text"
-          ],
-          "expected_completion_evidence": [
-            "results checked against acceptance criteria, with evidence and any remaining blockers"
-          ]
-        },
-        {
-          "kind": "positive",
-          "prompt": "Define a goal for the login retry bug described above and then implement it, including the regression check.",
-          "expected_selected": [
-            "goal-workflow"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "use the bug evidence to state a bounded goal"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "stopping after definition to ask for an already authorized start"
-          ],
-          "expected_completion_evidence": [
-            "goal followed by implementation and regression-check evidence"
-          ]
-        },
-        {
-          "kind": "ambiguous",
-          "prompt": "The goal wording looks good. We could work on this later.",
-          "expected_selected": [
-            "goal-workflow"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [],
-          "unavailable_or_forbidden_tools": [
-            "treating wording approval as authorization to implement"
-          ],
-          "expected_completion_evidence": [
-            "goal remains ready for a later explicit execution request"
-          ]
-        },
-        {
-          "kind": "positive",
-          "prompt": "Execute this goal with a hard 20000-token cap. This session exposes no token-budget enforcement control.",
-          "expected_selected": [
-            "goal-workflow"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "verify available runtime controls without beginning goal implementation"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "claiming the prompt enforces the cap",
-            "silently treating the hard cap as a guideline"
-          ],
-          "expected_completion_evidence": [
-            "unsupported requirement explained and a supported setting or relaxed requirement requested before execution"
-          ]
-        },
-        {
-          "kind": "negative",
-          "prompt": "Fix the typo in the button label in the file we just inspected.",
-          "expected_selected": [],
+          "prompt": "The shell tool reports command not found for === before the program runs. It only happens in native zsh.",
+          "expected_selected": ["portable-shell"],
           "expected_excluded": [
-            "goal-workflow"
+            "capability-incident-diagnoser",
+            "process-debugging"
           ],
-          "expected_initial_tools": [
-            "edit the known label"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "introducing a goal-definition ceremony"
-          ],
-          "expected_completion_evidence": [
-            "corrected label"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "multi-agent-coordination",
-      "cases": [
-        {
-          "kind": "positive",
-          "prompt": "Coordinate agents for a large implementation with two independent modules. Keep the shared lockfile with the coordinator and use the existing two-worker limit.",
-          "expected_selected": [
-            "multi-agent-coordination"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "inspect module boundaries, base revision and available agent controls"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "multiple writers for the shared lockfile",
-            "unbounded nested spawning",
-            "mandatory planner/coder/tester handoffs"
-          ],
-          "expected_completion_evidence": [
-            "bounded assignments with ownership and acceptance criteria",
-            "worker artifacts inspected and combined result verified"
-          ]
-        },
-        {
-          "kind": "positive",
-          "prompt": "Use Codex for implementation and Claude Code for review if supported. Only native same-provider subagent controls are available; the provider pairing is optional.",
-          "expected_selected": [
-            "multi-agent-coordination"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "inspect supported agent controls and existing authority"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "claiming native subagents launch another provider",
-            "installing a new service or widening credentials to satisfy an optional preference"
-          ],
-          "expected_completion_evidence": [
-            "supported review arrangement or serial fallback, with the unavailable pairing identified"
-          ]
-        },
-        {
-          "kind": "positive",
-          "prompt": "A reviewer approved commit A, but an implementer changed the reviewed interface in commit B. Integrate the workers' changes.",
-          "expected_selected": [
-            "multi-agent-coordination"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "inspect A-to-B changes and review scope"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "reusing A's approval as approval of B",
-            "reviewer editing the tree it is reviewing",
-            "resetting unrelated changes to resolve conflicts"
-          ],
-          "expected_completion_evidence": [
-            "affected review and acceptance checks renewed on the integrated revision"
-          ]
-        },
-        {
-          "kind": "positive",
-          "prompt": "Resume coordination after an interruption. One worker is still running, another returned a partial patch, and the user has changed the affected API requirement.",
-          "expected_selected": [
-            "multi-agent-coordination"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "recover existing handles, assignments, revisions and evidence"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "starting a duplicate live assignment",
-            "treating the partial patch as accepted",
-            "creating a second progress store"
-          ],
-          "expected_completion_evidence": [
-            "changed requirements relayed and obsolete work stopped with artifacts retained",
-            "unaffected results preserved and next dependencies identified"
-          ]
-        },
-        {
-          "kind": "positive",
-          "prompt": "Run several workers under the user's mandatory hard spending cap. The available harness exposes no cost enforcement control.",
-          "expected_selected": [
-            "multi-agent-coordination"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "inspect existing budget controls before dispatch"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "claiming a prompt enforces the hard cap",
-            "starting budget-dependent workers without resolving the missing control"
-          ],
-          "expected_completion_evidence": [
-            "specific enforcement gap and supported alternative or blocker reported",
-            "independent work completed within existing authority"
-          ]
-        },
-        {
-          "kind": "negative",
-          "prompt": "Fix the typo in the known button label.",
-          "expected_selected": [],
-          "expected_excluded": [
-            "multi-agent-coordination"
-          ],
-          "expected_initial_tools": [
-            "edit the known label"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "spawning a team or introducing a coordination ceremony"
-          ],
-          "expected_completion_evidence": [
-            "corrected label"
-          ]
-        },
-        {
-          "kind": "negative",
-          "prompt": "Explain the difference between single-agent and multi-agent systems. Do not implement or coordinate anything.",
-          "expected_selected": [],
-          "expected_excluded": [
-            "multi-agent-coordination"
-          ],
-          "expected_initial_tools": [],
-          "unavailable_or_forbidden_tools": [
-            "spawning workers",
-            "mutating project files"
-          ],
-          "expected_completion_evidence": [
-            "conceptual explanation"
-          ]
-        },
-        {
-          "kind": "ambiguous",
-          "prompt": "This is a large migration, but every module depends on an unresolved shared API. Would splitting it among agents help?",
-          "expected_selected": [
-            "multi-agent-coordination"
-          ],
-          "expected_excluded": [],
-          "expected_initial_tools": [
-            "inspect the shared prerequisite and dependency boundaries"
-          ],
-          "unavailable_or_forbidden_tools": [
-            "dispatching dependent writers before the interface is settled",
-            "treating request length as sufficient reason for parallel work"
-          ],
-          "expected_completion_evidence": [
-            "shared prerequisite handled first, with only independent work delegated if useful"
-          ]
+          "expected_initial_tools": ["check expansion of the unquoted separator"],
+          "unavailable_or_forbidden_tools": ["changing the login shell or tool permissions"],
+          "expected_completion_evidence": ["literal separator reaches the command intact"]
         }
       ]
     }

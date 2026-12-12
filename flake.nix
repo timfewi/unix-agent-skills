@@ -61,6 +61,7 @@
                   pkgs.python3
                   pkgs.ruff
                   pkgs.shellcheck
+                  pkgs.zsh
                 ]
                 ++ lib.optional pkgs.stdenv.isLinux pkgs.procps;
                 src = self;
@@ -86,6 +87,7 @@
             python3
             ruff
             shellcheck
+            zsh
             nixfmt
             statix
             deadnix
