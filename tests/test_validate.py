@@ -158,6 +158,27 @@ class ValidateTest(unittest.TestCase):
         self.assertError("personal-path")
         self.assertError("denied-term", deny=["acme-corp"])
 
+    def test_routing_groups_must_be_a_list(self):
+        for groups in (None, {}, "group"):
+            with self.subTest(groups=groups):
+                self.routing["groups"] = groups
+                self.write_routing()
+                self.assertError("routing")
+
+    def test_routing_rejects_non_string_ids(self):
+        self.routing["groups"][0]["id"] = ["group"]
+        self.write_routing()
+        self.assertError("routing-id")
+
+    def test_routing_rejects_malformed_cases_and_counts_valid_cases(self):
+        cases = self.routing["groups"][0]["cases"]
+        cases.extend([case([], []), case(None, []), case("positive", [{}])])
+        self.write_routing()
+        _, count, errors = validate(self.root, [])
+        self.assertEqual(count, 7)
+        self.assertEqual(len(errors), 3)
+        self.assertTrue(all(": routing-case:" in error for error in errors))
+
     def test_routing_names_and_coverage(self):
         self.routing["groups"][0]["cases"][1] = case("positive", ["ghost"])
         self.write_routing()
