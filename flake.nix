@@ -63,7 +63,7 @@
                   pkgs.shellcheck
                   pkgs.zsh
                 ]
-                ++ lib.optional pkgs.stdenv.isLinux pkgs.procps;
+                ++ lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.procps;
                 src = self;
               }
               ''
