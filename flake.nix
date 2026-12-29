@@ -92,16 +92,18 @@
 
       devShells = forAllSystems (system: {
         default = nixpkgs.legacyPackages.${system}.mkShell {
-          packages = with nixpkgs.legacyPackages.${system}; [
-            project-check.packages.${system}.project-check
-            python3
-            ruff
-            shellcheck
-            zsh
-            nixfmt
-            statix
-            deadnix
-          ];
+          packages =
+            with nixpkgs.legacyPackages.${system};
+            [
+              python3
+              ruff
+              shellcheck
+              zsh
+              nixfmt
+              statix
+              deadnix
+            ]
+            ++ lib.optional (project-check.packages ? ${system}) project-check.packages.${system}.project-check;
         };
       });
 

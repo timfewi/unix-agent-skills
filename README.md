@@ -91,7 +91,7 @@ python3 scripts/validate.py --deny-file ~/path/to/private-terms.txt
 ## Development
 
 ```sh
-devenv shell                 # project-check, python3, ruff, shellcheck, zsh, nixfmt, statix, deadnix
+devenv shell                 # project-check (Linux), python3, ruff, shellcheck, zsh, nixfmt, statix, deadnix
 project-check fast          # or run the commands below directly
 python3 scripts/validate.py
 python3 -m unittest discover -s tests -p 'test_*.py'
