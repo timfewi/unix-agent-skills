@@ -14,7 +14,7 @@ the layout or the validator.
 - Python uses the standard library only. Scripts in skills are read-only
   helpers, linked from `SKILL.md`, declared in `compatibility`, and tested for
   success and failure in `tests/`.
-- Text is English. Run `project-check fast` before handoff. `project-check full`
+- Text is English. Run `checkflow fast` before handoff. `checkflow full`
   evaluates all systems and builds the catalog check; it is a separate workload.
 - Use the current task and trusted harness policy for Git and publication
   authority; reuse existing grants. This guide adds no permission or approval gate.

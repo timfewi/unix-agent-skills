@@ -37,18 +37,18 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1798468997,
-        "narHash": "sha256-shxgbU2l4n8wGUXyuhIATgAfiJqaM4/cYfsFsG6Kn7k=",
-        "ref": "main",
-        "rev": "7019b05eef497098833602e0ba468272535e4177",
-        "revCount": 66,
-        "type": "git",
-        "url": "https://github.com/timfewi/project-check-nix.git"
+        "lastModified": 1798516033,
+        "narHash": "sha256-XQ0dkyTsTLhOiR7KLHQmgyFup1cmCIVNDZol5cghnXk=",
+        "owner": "timfewi",
+        "repo": "checkflow",
+        "rev": "e6beca1076edafe68039614d8d2fc90bb5ad9116",
+        "type": "github"
       },
       "original": {
+        "owner": "timfewi",
         "ref": "main",
-        "type": "git",
-        "url": "https://github.com/timfewi/project-check-nix.git"
+        "repo": "checkflow",
+        "type": "github"
       }
     },
     "root": {

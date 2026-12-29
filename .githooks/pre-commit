@@ -1,0 +1,6 @@
+#!/bin/sh
+if ! command -v checkflow >/dev/null 2>&1; then
+  printf '%s\n' 'checkflow is missing from PATH. Enter the project toolchain before committing.' >&2
+  exit 127
+fi
+exec checkflow fast
