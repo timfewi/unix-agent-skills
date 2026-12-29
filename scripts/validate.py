@@ -192,6 +192,8 @@ def check_routing(path: Path, catalog: list[str]) -> tuple[int, list[str]]:
         groups = json.loads(path.read_text(encoding="utf-8"))["groups"]
     except (OSError, ValueError, KeyError, TypeError) as error:
         return 0, [f"{path}: routing: {error}"]
+    if not isinstance(groups, list):
+        return 0, [f"{path}: routing: expected a list of groups"]
     errors: list[str] = []
     seen_ids: set[str] = set()
     selected: set[str] = set()
@@ -201,19 +203,28 @@ def check_routing(path: Path, catalog: list[str]) -> tuple[int, list[str]]:
             errors.append(f"{path}: routing-group: expected an object with cases")
             continue
         group_id = group.get("id")
-        if not group_id or group_id in seen_ids:
-            errors.append(f"{path}: routing-id: missing or duplicate {group_id!r}")
+        if not isinstance(group_id, str) or not group_id.strip():
+            errors.append(f"{path}: routing-id: expected a nonempty string")
+            continue
+        if group_id in seen_ids:
+            errors.append(f"{path}: routing-id: duplicate {group_id!r}")
         seen_ids.add(group_id)
         kinds = set()
-        for case in group["cases"]:
+        for index, case in enumerate(group["cases"], start=1):
             count += 1
             if not (
                 isinstance(case, dict)
                 and isinstance(case.get("prompt"), str)
-                and all(isinstance(case.get(field), list) for field in CASE_LISTS)
+                and isinstance(case.get("kind"), str)
+                and all(
+                    isinstance(case.get(field), list)
+                    and all(isinstance(item, str) for item in case[field])
+                    for field in CASE_LISTS
+                )
             ):
                 errors.append(
-                    f"{path}: routing-case: {group_id} needs prompt and lists"
+                    f"{path}: routing-case: {group_id} case {index} needs a "
+                    "string prompt, string kind and lists of strings"
                 )
                 continue
             kinds.add(case.get("kind"))
