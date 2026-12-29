@@ -17,7 +17,8 @@ replace those controls or create parallel state stores.
 | Domain | Skill | Use when |
 | --- | --- | --- |
 | `agent/` | [`capability-incident-diagnoser`](skills/agent/capability-incident-diagnoser/SKILL.md) | a tool is missing, denied, rejects input or leaves a write unconfirmed |
-| `system/` | [`portable-shell`](skills/system/portable-shell/SKILL.md) | shell expansion, interpreters or utility flags differ across targets |
+| `system/` | [`linux-workloads`](skills/system/linux-workloads/SKILL.md) | heavy Linux commands need limits, locks or tuning that take effect |
+| | [`portable-shell`](skills/system/portable-shell/SKILL.md) | shell expansion, interpreters or utility flags differ across targets |
 | | [`process-debugging`](skills/system/process-debugging/SKILL.md) | a process hangs, consumes resources, holds a port or repeatedly exits |
 
 ## Rules
@@ -109,7 +110,7 @@ For sponsorship or support inquiries, contact
 
 ## Status
 
-Three skills in two domains. The fast gate covers catalog and routing-fixture
+Four skills in two domains. The fast gate covers catalog and routing-fixture
 validation, validator unit tests, the process snapshot's success and failure
 paths, shell examples in available interpreters, Python checks, shellcheck
 and Nix lint.
@@ -118,3 +119,5 @@ Routing cases are structural rubrics, not executed model comparisons.
 No before/after model evaluation has established a quality improvement for
 this catalog. The macOS helper paths and shell recipes are not verified by
 the Linux gate; test them on macOS before claiming cross-platform behavior.
+The `linux-workloads` commands need a systemd user manager and were exercised
+by hand on NixOS with systemd 262; the gate does not run them.

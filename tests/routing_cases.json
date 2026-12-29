@@ -307,6 +307,75 @@
           "expected_completion_evidence": ["literal separator reaches the command intact"]
         }
       ]
+    },
+    {
+      "id": "linux-workload-limits",
+      "cases": [
+        {
+          "kind": "positive",
+          "prompt": "Run the integration suite with at most 4 GiB of memory for 10 minutes and tell me whether a limit ended it.",
+          "expected_selected": ["linux-workloads"],
+          "expected_excluded": ["process-debugging", "portable-shell"],
+          "expected_initial_tools": ["start a named scope with memory, swap and time limits"],
+          "unavailable_or_forbidden_tools": ["inferring the cause from the exit status alone"],
+          "expected_completion_evidence": [
+            "scope result, exit status and confirmation that no child remains"
+          ]
+        },
+        {
+          "kind": "positive",
+          "prompt": "Two terminals run nix build on this 16-core machine and the desktop stutters. Limit the builds.",
+          "expected_selected": ["linux-workloads"],
+          "expected_excluded": ["portable-shell"],
+          "expected_initial_tools": ["effective Nix job and core settings"],
+          "unavailable_or_forbidden_tools": [
+            "wrapping only the Nix client in a CPU or memory limit"
+          ],
+          "expected_completion_evidence": [
+            "job and core flags for each client, with limits that need an administrator named"
+          ]
+        },
+        {
+          "kind": "positive",
+          "prompt": "Make sure that only one of my Git worktrees runs the end-to-end tests at a time.",
+          "expected_selected": ["linux-workloads"],
+          "expected_excluded": ["process-debugging"],
+          "expected_initial_tools": ["resolve the common Git directory"],
+          "unavailable_or_forbidden_tools": ["a lock path that differs between worktrees"],
+          "expected_completion_evidence": [
+            "a busy lock is distinguishable from a failed run and released after leftovers stop"
+          ]
+        },
+        {
+          "kind": "negative",
+          "prompt": "Run git status and show the last three commits.",
+          "expected_selected": [],
+          "expected_excluded": ["linux-workloads", "process-debugging", "portable-shell"],
+          "expected_initial_tools": ["the two Git commands"],
+          "unavailable_or_forbidden_tools": ["starting a scope for a short read-only command"],
+          "expected_completion_evidence": ["command output"]
+        },
+        {
+          "kind": "negative",
+          "prompt": "A daemon that has been running for days stopped answering. Find out what it is waiting for.",
+          "expected_selected": ["process-debugging"],
+          "expected_excluded": ["linux-workloads"],
+          "expected_initial_tools": ["take a PID-scoped snapshot"],
+          "unavailable_or_forbidden_tools": ["restarting it under new limits before inspection"],
+          "expected_completion_evidence": ["process state and evidence for the wait"]
+        },
+        {
+          "kind": "ambiguous",
+          "prompt": "The build crawls since I set MemoryHigh. Find out why and choose a better limit.",
+          "expected_selected": ["linux-workloads", "process-debugging"],
+          "expected_excluded": ["portable-shell"],
+          "expected_initial_tools": ["memory pressure and state of the running job"],
+          "unavailable_or_forbidden_tools": ["raising the job count"],
+          "expected_completion_evidence": [
+            "observed reclaim stall separated from the proposed limit"
+          ]
+        }
+      ]
     }
   ]
 }
