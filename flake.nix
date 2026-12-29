@@ -3,8 +3,17 @@
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/7a0f122f5090cf4c2ade2a13a0e229d4e19ba71f";
 
+  inputs.project-check = {
+    url = "git+https://github.com/timfewi/project-check-nix.git?ref=main";
+    inputs.nixpkgs.url = "github:NixOS/nixpkgs/5d2b81a7a3be3e2f832879028e4d60abbf58e9a0";
+  };
+
   outputs =
-    { self, nixpkgs }:
+    {
+      self,
+      nixpkgs,
+      project-check,
+    }:
     let
       inherit (nixpkgs) lib;
       systems = [
@@ -84,6 +93,7 @@
       devShells = forAllSystems (system: {
         default = nixpkgs.legacyPackages.${system}.mkShell {
           packages = with nixpkgs.legacyPackages.${system}; [
+            project-check.packages.${system}.project-check
             python3
             ruff
             shellcheck

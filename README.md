@@ -17,6 +17,7 @@ replace those controls or create parallel state stores.
 | Domain | Skill | Use when |
 | --- | --- | --- |
 | `agent/` | [`capability-incident-diagnoser`](skills/agent/capability-incident-diagnoser/SKILL.md) | a tool is missing, denied, rejects input or leaves a write unconfirmed |
+| | [`linux-swarm-storm`](skills/agent/linux-swarm-storm/SKILL.md) | concurrent agents share a Linux host and need to coordinate heavy jobs and writes |
 | `system/` | [`linux-workloads`](skills/system/linux-workloads/SKILL.md) | heavy Linux commands need limits, locks or tuning that take effect |
 | | [`portable-shell`](skills/system/portable-shell/SKILL.md) | shell expansion, interpreters or utility flags differ across targets |
 | | [`process-debugging`](skills/system/process-debugging/SKILL.md) | a process hangs, consumes resources, holds a port or repeatedly exits |
@@ -90,7 +91,7 @@ python3 scripts/validate.py --deny-file ~/path/to/private-terms.txt
 ## Development
 
 ```sh
-devenv shell                 # python3, ruff, shellcheck, zsh, nixfmt, statix, deadnix
+devenv shell                 # project-check, python3, ruff, shellcheck, zsh, nixfmt, statix, deadnix
 project-check fast          # or run the commands below directly
 python3 scripts/validate.py
 python3 -m unittest discover -s tests -p 'test_*.py'

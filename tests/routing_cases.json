@@ -313,9 +313,18 @@
       "cases": [
         {
           "kind": "positive",
+          "prompt": "Twelve agents on one Linux host need to run tests and commit changes concurrently. Avoid memory exhaustion and overlapping writes.",
+          "expected_selected": ["linux-swarm-storm"],
+          "expected_excluded": ["process-debugging"],
+          "expected_initial_tools": ["inspect available memory, CPU capacity and existing queue limits"],
+          "unavailable_or_forbidden_tools": ["parallel commits in a shared checkout"],
+          "expected_completion_evidence": ["bounded concurrency and separate worktrees for writers"]
+        },
+        {
+          "kind": "positive",
           "prompt": "Run the integration suite with at most 4 GiB of memory for 10 minutes and tell me whether a limit ended it.",
           "expected_selected": ["linux-workloads"],
-          "expected_excluded": ["process-debugging", "portable-shell"],
+          "expected_excluded": ["linux-swarm-storm", "process-debugging", "portable-shell"],
           "expected_initial_tools": ["start a named scope with memory, swap and time limits"],
           "unavailable_or_forbidden_tools": ["inferring the cause from the exit status alone"],
           "expected_completion_evidence": [
